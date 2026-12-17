@@ -3,7 +3,6 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { Navigate, Route, Routes } from "react-router";
 import ChatPage from "./pages/ChatPage";
 import AuthPage from "./pages/AuthPage";
-import { useAuth } from "@clerk/react";
 import PageLoader from "./components/PageLoader";
 import { useAuthStore } from "./store/useAuthStore";
 import { useEffect } from "react";
@@ -11,20 +10,18 @@ import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 
 function App() {
-    const { isSignedIn, isLoaded } = useAuth();
-
-    const clearAuth = useAuthStore((state) => state.clearAuth);
+    const authUser = useAuthStore((state) => state.authUser);
     const checkAuth = useAuthStore((state) => state.checkAuth);
     const isCheckingAuth = useAuthStore((state) => state.isCheckingAuth);
 
+    // Khôi phục phiên (RE_LOGIN) một lần khi mở app
     useEffect(() => {
-        if (!isLoaded) return;
+        checkAuth();
+    }, [checkAuth]);
 
-        if (isSignedIn) checkAuth();
-        else clearAuth();
-    }, [checkAuth, clearAuth, isLoaded, isSignedIn]);
+    if (isCheckingAuth) return <PageLoader />;
 
-    if (!isLoaded || (isSignedIn && isCheckingAuth)) return <PageLoader />;
+    const isSignedIn = !!authUser;
 
     return (
         <ThemeProvider>
